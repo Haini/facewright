@@ -422,7 +422,7 @@ nothing else. The folder was swapped, not unpacked over (staged next to `custom_
 new one moved in), so the files 0.13.0 deletes are gone; the live tree matches `git archive HEAD` file for file. Checks
 after the restart: `project --dry-run` A=C=D=0; `own-tables --verify` exit 0 (4,680 people, 201,469 faces); 13
 `facewright:*` commands; `/people-enabled` 404 unauthenticated, kept routes 401; no `projection_last_error`, no warnings
-in the log. Not yet done: one People-page action and one Memories rename by the user.
+in the log. The user then renamed a person in Memories and moved a face on the People page (2026-11-28), both working; the copy still had no drift.
 
 After a week on live: step 3 of the sequence (the dev rehearsal of the way back from the tag, `docs/cleanup.md`
 section 0), then 0.14.0 (drop the link table).
