@@ -636,12 +636,16 @@ written; whether F.1 is ever wanted; whether Recognize is ever uninstalled.
 ### M12 Keeping the fork current
 
 On each Memories release:
-1. `git fetch upstream --tags`, `git rebase --onto vX.Y.Z <old tag> facewright`. The branch carries three commits (the
-   change, the build script, the admin UI); all three move, and a conflict in `SystemConfig.php`, `AdminController.php` or
-   `Apps.vue` is the admin UI's, which can be dropped on its own if it stops applying.
-2. M1's greps and checks.
+1. `git fetch upstream --tags`, `git rebase --onto vX.Y.Z <old tag> facewright`. The branch carries four commits (the
+   change, the build script, the admin UI, the upstream preview of M12a; a `fixup!` of the build script waits to be
+   folded with `--autosquash`); all move, and a conflict in `SystemConfig.php`, `AdminController.php` or
+   `Apps.vue` is the admin UI's, which can be dropped on its own if it stops applying. `rerere` is on in the clone, so
+   a conflict already resolved during a preview (M12a) is replayed.
+2. `scripts/facewright-check.sh --lint` (M1's greps, mechanised: Recognize's tables, DAV paths and app checks only
+   through the setting, every hunk of the patch present, `php -l`), then M1's other checks.
 3. Read the release's changes to `lib/ClustersBackend/`, `lib/Settings/SystemConfig.php`,
-   `lib/Controller/RecognizeController.php`, `src/services/dav/` and `src/components/modal/Face*`. A new place that
+   `lib/Controller/RecognizeController.php`, `src/services/dav/` and `src/components/modal/Face*`
+   (`scripts/facewright-upstream.sh vX.Y.Z`, run before the rebase, lists them). A new place that
    names a Recognize table or path must take the setting.
 4. Refresh the Node image's digest in `scripts/facewright-build.sh` (`NODE_IMAGE`; it is pinned, so it does not move on
    its own): `docker pull node:24`, then `docker inspect --format '{{index .RepoDigests 0}}' node:24`, and write
@@ -651,7 +655,33 @@ On each Memories release:
 6. On dev: the store update to that release, then M4 (swap in the fork, capture, compare) and M8 step 3 (the UI flows).
 7. Live with the user's go-ahead.
 
-Security fixes reach us only this way. Watch the upstream repository's releases.
+Security fixes reach us only this way. Watch the upstream repository's releases (GitHub: Watch, Custom, Releases).
+Before a Nextcloud major upgrade, check that the fork's `appinfo/info.xml` allows the new version: the App Store will
+not update it, and an app whose max-version is exceeded is disabled.
+
+### M12a Previewing the next rebase (from 2026-12-04)
+
+Upstream's `master` is followed between releases so a conflict shows up before the tag does. Nothing of this is
+deployed or tagged.
+
+- **`scripts/facewright-upstream.sh [--lint] [TARGET...]`** in the fork: replays the commits since the base tag onto
+  the newest upstream release (only if newer than the base) and `upstream/master`, in a throwaway worktree, runs
+  `facewright-check.sh` there, and lists upstream's changes since the base in the files the patch depends on, plus any
+  change of the Node or Nextcloud requirements. It changes no branch. Exit 0 nothing to act on, 2 a newer release
+  applies cleanly (do M12), 1 a conflict or a failed check. Run it from `facewright` after `git fetch upstream --tags`
+  and `git fetch upstream master`.
+- **Weekly in GitHub Actions**: `.github/workflows/facewright-upstream.yml` (Mondays, and by hand), read-only. Exit 1 or 2
+  fails the run, so GitHub mails whoever last changed the schedule; the report is the run's summary. Needs the fork's
+  default branch to be `facewright` (a schedule runs only from the default branch) and Actions enabled on the fork.
+  GitHub turns off schedules in a public repository after 60 days without a commit; a rebase resets that.
+- **A conflict on `master`**: resolve it once in the clone on a scratch branch (`git switch -c next facewright`,
+  `git rebase --onto upstream/master v11.1.4`, resolve, then delete the branch). `rerere` records the resolution, and
+  both the preview and the real rebase replay it. The scheduled run has no such record; it keeps reporting the conflict
+  until the release.
+- **Measured (2026-12-04):** `upstream/master` 40 commits past v11.1.4, applies cleanly, check OK; upstream changed
+  `package.json`, `src/services/user-config.ts` and `src/typings/config.d.ts` there. Planted faults (a direct table
+  name, a direct DAV path, a direct `isEnabledForUser('recognize')`, a lost hunk, a PHP syntax error) each fail the
+  check; a fake newer tag gives exit 2, a planted conflict in `face.ts` exit 1 naming the file.
 
 ## Deviations from `docs/own-tables.md` Stage G as first written
 
