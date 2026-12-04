@@ -19,7 +19,7 @@ Each step below keeps what was measured under its "Done".
   provider choice, `docs/memories-fork-admin-ui.md`). All are pushed. The tag `facewright-v11.1.4-2` marks
   `333332823`, the build on live; `facewright-v11.1.4` marks `2adf50b67`, the build live ran from 2026-11-20 to
   2026-11-27.
-- **The clone is `/home/constantin/memories-fork`** (`$FORK`), with the remote `upstream` and its tags. Its `build/`
+- **The clone is `/home/constantin/gitclones/memories-fork`** (`$FORK`), with the remote `upstream` and its tags. Its `build/`
   holds the release tarball, the unpacked release and the fork build.
 - **The build on live and dev (since 2026-11-27):** `build/memories-v11.1.4-facewright.tar.gz` of `333332823`, sha256
   `bf870a316cf2a7273c9610052898da99bc28760ce1b45f02d5eb037f4f980acc` (builds are not reproducible byte for byte). The

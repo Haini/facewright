@@ -8,7 +8,7 @@ decisions; Part 2 is the work, step by step. Where they differ, Part 2 wins. The
 - **Read first:** `CLAUDE.md` in full (this repo), then `docs/memories-fork.md` sections "The change", M2 (the build),
   M4/M9 (`dev/fork-swap.sh`) and M12 (the rebase). The fork exists to read our copy of the face data instead of
   Recognize's; this feature only adds a way to set the existing setting from the admin page.
-- **Repositories.** This repo: `/home/constantin/recognAIze`. The fork: `/home/constantin/memories-fork`, branch
+- **Repositories.** This repo: `/home/constantin/gitclones/recognAIze`. The fork: `/home/constantin/gitclones/memories-fork`, branch
   `facewright`, remotes `origin` (the user's fork on GitHub) and `upstream` (pulsejet/memories). There is no PHP or
   Node on the host: run `php -l`, `npm`, `vue-tsc` and `prettier` in containers, as `docs/memories-fork.md` shows
   (around its setup step 4) and as `scripts/facewright-build.sh` does with `$NODE_IMAGE`.
