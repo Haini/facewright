@@ -14,16 +14,19 @@ see "Decision after M11" below and `docs/cleanup.md`). What stays is M12: rebasi
 Each step below keeps what was measured under its "Done".
 
 - **The fork:** https://github.com/Haini/memories (SSH remote `git@github.com:Haini/memories.git`). The branch
-  `facewright` is v11.1.4 plus three commits: `4c35f113e` ("Recognize provider setting: read Recognize-format tables
-  and DAV tree of another app"), `478617354` (`scripts/facewright-build.sh`, M2) and `333332823` (the admin page's
-  provider choice, `docs/memories-fork-admin-ui.md`). All are pushed. The tag `facewright-v11.1.4-2` marks
+  `facewright` is v11.1.5 plus four commits (rebased 2026-12-21, M12): `82d2746b5` ("Recognize provider setting: read
+  Recognize-format tables and DAV tree of another app"), `8f8fb320c` (`scripts/facewright-build.sh`, M2), `7c3363b3f`
+  (the admin page's provider choice, `docs/memories-fork-admin-ui.md`) and `ec4679eba` (the upstream preview, M12a).
+  All are pushed. The branch on v11.1.4 before that rebase ended in `9646fc565`. The tag `facewright-v11.1.4-2` marks
   `333332823`, the build on live; `facewright-v11.1.4` marks `2adf50b67`, the build live ran from 2026-11-20 to
-  2026-11-27.
+  2026-11-27. The v11.1.5 build has no tag yet: it gets one when it is deployed.
 - **The clone is `/home/constantin/gitclones/memories-fork`** (`$FORK`), with the remote `upstream` and its tags. Its `build/`
   holds the release tarball, the unpacked release and the fork build.
 - **The build on live and dev (since 2026-11-27):** `build/memories-v11.1.4-facewright.tar.gz` of `333332823`, sha256
   `bf870a316cf2a7273c9610052898da99bc28760ce1b45f02d5eb037f4f980acc` (builds are not reproducible byte for byte). The
   one before it was `d540449f018bcc46215f8bdc801a9718e206e0ff5a7fac694a77dea3bd4d225c`.
+- **Built, not deployed yet (2026-12-21):** `build/memories-v11.1.5-facewright.tar.gz` of `ec4679eba`, sha256
+  `a991fc6024d0285dc0bfb6d144b528950c419e781c6971e50579dcc1441ca129`. M12 steps 6 (dev) and 7 (live) are open.
 
 ## How to work this plan
 
@@ -51,8 +54,9 @@ Each step below keeps what was measured under its "Done".
 
 ### The fork
 
-- `github.com/Haini/memories`, a fork of `pulsejet/memories`. The branch `facewright` sits on a release tag (v11.1.4
-  now) and carries the change as **one commit** (plus the build script and the admin UI, three commits in all, see below), rebased onto each new tag (M12). The app id stays `memories` and the
+- `github.com/Haini/memories`, a fork of `pulsejet/memories`. The branch `facewright` sits on a release tag (v11.1.5
+  now) and carries the change as **one commit** (plus the build script, the admin UI and the upstream preview, four
+  commits in all, see below), rebased onto each new tag (M12). The app id stays `memories` and the
   version stays exactly upstream's (`docs/own-tables.md` G.0).
 - The change (commit `bbb4f38c` of the fork, on the tag `facewright-v11.1.4`):
   - **The setting.** A system setting `memories.recognize.provider` (default `recognize`, an app id). It is in
@@ -637,8 +641,9 @@ written; whether F.1 is ever wanted; whether Recognize is ever uninstalled.
 
 On each Memories release:
 1. `git fetch upstream --tags`, `git rebase --onto vX.Y.Z <old tag> facewright`. The branch carries four commits (the
-   change, the build script, the admin UI, the upstream preview of M12a; a `fixup!` of the build script waits to be
-   folded with `--autosquash`); all move, and a conflict in `SystemConfig.php`, `AdminController.php` or
+   change, the build script, the admin UI, the upstream preview of M12a); rebase with `--autosquash` so a `fixup!`
+   made since is folded, and keep a backup branch of the old tip (`git branch facewright-pre-vX.Y.Z facewright`).
+   All commits move, and a conflict in `SystemConfig.php`, `AdminController.php` or
    `Apps.vue` is the admin UI's, which can be dropped on its own if it stops applying. `rerere` is on in the clone, so
    a conflict already resolved during a preview (M12a) is replayed.
 2. `scripts/facewright-check.sh --lint` (M1's greps, mechanised: Recognize's tables, DAV paths and app checks only
@@ -658,6 +663,19 @@ On each Memories release:
 Security fixes reach us only this way. Watch the upstream repository's releases (GitHub: Watch, Custom, Releases).
 Before a Nextcloud major upgrade, check that the fork's `appinfo/info.xml` allows the new version: the App Store will
 not update it, and an app whose max-version is exceeded is disabled.
+
+**Done for v11.1.5 (2026-12-21), steps 1 to 5:** the weekly run failed with exit 2 ("a new release applies
+cleanly"), as designed. `git rebase --autosquash --onto v11.1.5 v11.1.4 facewright` applied without a conflict and
+folded the waiting `fixup!`; `git range-diff` showed the other commits unchanged. Backup branch
+`facewright-pre-v11.1.5` (local only). `facewright-check.sh --lint` OK. Step 3: v11.1.5 changes none of the files listed
+there; upstream's changes in the patch's neighbourhood are typo fixes, two new user settings (`high_res_skip_raw`,
+`video_quality_pixels`) and dependency bumps; the Node (`>=24.0.0`) and Nextcloud requirements are unchanged. Step 4:
+`NODE_IMAGE` moved to `node:24@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f`, folded into
+the build script's commit. Step 5: `build/memories-v11.1.5-facewright.tar.gz` (57 MB), sha256 `a991fc60…1441ca129`;
+the release tarball's is `6017055f9dcb5e6525bb4ad2f3398de918b92ca0d285635b4f4f117028050508`. Against the release
+only the patch's six files (`appinfo/routes.php` and five in `lib/`) and `js/` differ, `signature.json` is missing,
+`bin-ext/` is identical, the version is 11.1.5, `recognize_provider` is in 6 of the rebuilt `js/` files and in none of
+the release's. Force-pushed (`--force-with-lease` on `9646fc565`). Open: steps 6 and 7.
 
 ### M12a Previewing the next rebase (from 2026-12-04)
 
