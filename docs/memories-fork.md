@@ -25,8 +25,8 @@ Each step below keeps what was measured under its "Done".
 - **The build on live and dev (since 2026-11-27):** `build/memories-v11.1.4-facewright.tar.gz` of `333332823`, sha256
   `bf870a316cf2a7273c9610052898da99bc28760ce1b45f02d5eb037f4f980acc` (builds are not reproducible byte for byte). The
   one before it was `d540449f018bcc46215f8bdc801a9718e206e0ff5a7fac694a77dea3bd4d225c`.
-- **Built, not deployed yet (2026-12-21):** `build/memories-v11.1.5-facewright.tar.gz` of `ec4679eba`, sha256
-  `a991fc6024d0285dc0bfb6d144b528950c419e781c6971e50579dcc1441ca129`. M12 steps 6 (dev) and 7 (live) are open.
+- **On dev since 2026-12-21, not yet on live:** `build/memories-v11.1.5-facewright.tar.gz` of `ec4679eba`, sha256
+  `a991fc6024d0285dc0bfb6d144b528950c419e781c6971e50579dcc1441ca129`. M12 step 7 (live) is open.
 
 ## How to work this plan
 
@@ -675,7 +675,17 @@ the build script's commit. Step 5: `build/memories-v11.1.5-facewright.tar.gz` (5
 the release tarball's is `6017055f9dcb5e6525bb4ad2f3398de918b92ca0d285635b4f4f117028050508`. Against the release
 only the patch's six files (`appinfo/routes.php` and five in `lib/`) and `js/` differ, `signature.json` is missing,
 `bin-ext/` is identical, the version is 11.1.5, `recognize_provider` is in 6 of the rebuilt `js/` files and in none of
-the release's. Force-pushed (`--force-with-lease` on `9646fc565`). Open: steps 6 and 7.
+the release's. Force-pushed (`--force-with-lease` on `9646fc565`).
+
+**Step 6 on dev (2026-12-21):** v11.1.5 adds no migration. Baseline on the 11.1.4 fork right after `snapshot.sh restore
+original`: `STABLE`, then `dev/.work/fork/m12-fork-11.1.4.json` (297 people, 2713 photo entries). `fork-swap.sh store
+memories-store-11.1.4.tar`; `--showonly` offered `memories` 11.1.5 only; `occ app:update memories`: `memories updated`;
+saved as `dev/.work/fork/memories-store-11.1.5.tar`. `fork-swap.sh fork` with the v11.1.5 build: `memories: 11.1.5`,
+pinned, no `signature.json`, no update offered, `setupchecks` `No altered files`; the frontend config carries
+`recognize_provider: facewright_bridge`, the API-key endpoint `{"apiKey":""}` (Recognize disabled). Capture after a
+restore, compared with the baseline: `identical`. `dev/run-all.sh --ui`: `29 of 29 suites passed` (Memories UI flows
+21 passed, the admin provider page passed); afterwards the provider is set, Recognize disabled, no Recognize job
+queued. Open: step 7.
 
 ### M12a Previewing the next rebase (from 2026-12-04)
 

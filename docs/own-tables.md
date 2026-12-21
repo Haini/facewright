@@ -17,8 +17,8 @@
 > and the order of work are in `docs/cleanup.md`, sections 0 and 4. Each live step needs the user's go-ahead and a
 > fresh dump.
 >
-> **Memories 11.1.5 (M12, `docs/memories-fork.md`):** the fork is rebased onto v11.1.5, built and pushed (2026-12-21);
-> dev and live still run 11.1.4. Next: M12 step 6 on dev, then live with the user's go-ahead.
+> **Memories 11.1.5 (M12, `docs/memories-fork.md`):** the fork is rebased onto v11.1.5, built and pushed, and dev runs
+> it (2026-12-21, all suites pass); live still runs 11.1.4. Next: M12 step 7, live with the user's go-ahead.
 >
 > **Checking the copy** on live: "The day-after check" at the end of Stage E. Last run 2026-11-21, clean
 > (`docs/cleanup.md`, section 1). The test suites are in `dev/README.md`.
